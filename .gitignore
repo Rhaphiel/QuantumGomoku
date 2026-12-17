@@ -1,0 +1,11 @@
+# Reference videos & media
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
