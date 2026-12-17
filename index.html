@@ -17,28 +17,25 @@
           <span class="mini-stone s30">30</span>
           <span class="mini-stone s10">10</span>
         </div>
-        <div class="brand-text">
-          <h1>量子五子棋</h1>
-          <span class="brand-sub">QUANTUM GOMOKU</span>
-        </div>
+        <h1>量子五子棋</h1>
       </div>
 
       <div class="topbar-controls">
-        <div class="segmented" role="group" aria-label="对局模式">
-          <button class="seg-btn active" data-mode="pvp" id="btnModePvp">双人对战</button>
-          <button class="seg-btn" data-mode="ai-white" id="btnModeAiWhite">人机 (执黑)</button>
-          <button class="seg-btn" data-mode="ai-black" id="btnModeAiBlack">人机 (执白)</button>
-          <button class="seg-btn seg-online" data-mode="online" id="btnModeOnline">🌐 联机对战</button>
+        <div class="segmented" role="group" aria-label="模式">
+          <button class="seg-btn active" data-mode="pvp" id="btnModePvp">双人</button>
+          <button class="seg-btn" data-mode="ai-white" id="btnModeAiWhite">人机·黑</button>
+          <button class="seg-btn" data-mode="ai-black" id="btnModeAiBlack">人机·白</button>
+          <button class="seg-btn seg-online" data-mode="online" id="btnModeOnline">🌐 联机</button>
         </div>
 
-        <div class="segmented" role="group" aria-label="棋盘尺寸" id="boardSizeGroup">
+        <div class="segmented" role="group" aria-label="尺寸" id="boardSizeGroup">
           <button class="seg-btn active" data-size="15" id="btnSize15">15×15</button>
           <button class="seg-btn" data-size="19" id="btnSize19">19×19</button>
         </div>
 
-        <button class="icon-btn" id="btnSound" title="开关音效" aria-label="开关音效">🔊</button>
-        <button class="ghost-btn" id="btnRules">规则说明</button>
-        <button class="primary-btn" id="btnNewGame">新开一局</button>
+        <button class="icon-btn" id="btnSound" title="音效" aria-label="开关音效">🔊</button>
+        <button class="ghost-btn" id="btnRules">玩法说明</button>
+        <button class="primary-btn" id="btnNewGame">重开</button>
       </div>
     </header>
 
@@ -50,30 +47,37 @@
         <div class="online-bar hidden" id="onlineBar">
           <div class="online-meta">
             <span class="conn-dot" id="connDot"></span>
-            <span class="room-pill" id="onlineRoomPill" title="点击复制房间号">房间 -----</span>
-            <span class="role-pill" id="onlineRolePill">你执黑（先手）</span>
+            <span class="room-pill" id="onlineRoomPill" title="点击复制房间号">-----</span>
+            <span class="role-pill" id="onlineRolePill">黑</span>
             <span class="transport-pill" id="onlineTransportPill">P2P</span>
           </div>
           <div class="online-right">
-            <div class="emote-group" id="emoteGroup" aria-label="快捷互动">
-              <button class="emote-btn" data-emote="🙏 祈祷中…" title="祈祷">🙏</button>
-              <button class="emote-btn" data-emote="⚡ 准备观测！" title="准备观测">⚡</button>
-              <button class="emote-btn" data-emote="😱 叛变了！" title="叛变了">😱</button>
-              <button class="emote-btn" data-emote="👍 好棋！" title="好棋">👍</button>
+            <div class="emote-group" id="emoteGroup" aria-label="互动">
+              <button class="emote-btn" data-emote="🙏 祈祷" title="祈祷">🙏</button>
+              <button class="emote-btn" data-emote="⚡ 观测" title="观测">⚡</button>
+              <button class="emote-btn" data-emote="😱 叛变了" title="叛变了">😱</button>
+              <button class="emote-btn" data-emote="👍 好棋" title="好棋">👍</button>
             </div>
-            <button class="mini-action-btn danger-mini" id="btnLeaveRoom">离开房间</button>
+            <button class="mini-action-btn danger-mini" id="btnLeaveRoom">退出</button>
           </div>
         </div>
 
-        <!-- 棋盘上方状态横幅 -->
+        <!-- 棋盘上方极简状态条 -->
         <div class="stage-banner" id="stageBanner">
           <div class="phase-pill quantum" id="phasePill">
             <span class="phase-dot"></span>
-            <span id="phaseLabel">量子叠加态</span>
+            <span id="phaseLabel">叠加态</span>
           </div>
-          <div class="turn-prompt" id="turnPrompt">
-            先手 <strong>黑方</strong> 回合 · 本手必须落 <span class="inline-stone s90">90</span>
+
+          <div class="turn-center" id="turnCenter">
+            <span class="turn-prompt" id="turnPrompt"><strong>黑方</strong></span>
+            <div class="stone-picker" id="stagePicker" role="group" aria-label="选择落子概率">
+              <button class="pick-chip s90 active" type="button" data-pick-prob="90">90</button>
+              <button class="pick-chip s70" type="button" data-pick-prob="70">70</button>
+            </div>
+            <span class="lock-badge hidden" id="lockBadge" title="前四手固定 90-10-70-30">🔒</span>
           </div>
+
           <div class="banner-actions">
             <button class="mini-action-btn" id="btnUndo" title="悔棋" disabled>悔棋</button>
           </div>
@@ -82,81 +86,57 @@
         <!-- 棋盘画布容器 -->
         <div class="board-frame" id="boardFrame">
           <canvas id="boardCanvas" width="680" height="680"></canvas>
-
-          <!-- 观测波纹动效层 -->
           <div class="collapse-flash" id="collapseFlash"></div>
-
-          <!-- 联机快捷表情 / 通知浮层 -->
           <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-          <!-- 胜负浮层（可收起查看终局盘面） -->
+          <!-- 胜负浮层 -->
           <div class="victory-overlay hidden" id="victoryOverlay">
             <div class="victory-card">
               <div class="victory-badge" id="victoryBadge">观测决胜</div>
-              <h2 id="victoryTitle">黑方获胜！</h2>
-              <p id="victoryDesc">黑方在观测中成功连成五子。</p>
+              <h2 id="victoryTitle">黑方获胜</h2>
+              <p id="victoryDesc"></p>
               <div class="victory-actions">
-                <button class="ghost-btn" id="btnInspectBoard">查看终局棋盘</button>
+                <button class="ghost-btn" id="btnInspectBoard">看棋盘</button>
                 <button class="primary-btn" id="btnPlayAgain">再来一局</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 棋盘下方核心动作栏（落子后决策 / 观测结果恢复） -->
-        <div class="action-dock" id="actionDock">
-          <!-- 状态1：正常落子提示 -->
-          <div class="dock-panel" id="dockPlace">
-            <div class="dock-info">
-              <span class="dock-hint" id="dockPlaceHint">点击棋盘交叉点落下量子棋子。落子后可选择是否进行「量子观测」。</span>
-            </div>
-            <div class="dock-legend">
-              <span>数字表示<strong>坍缩为黑棋的概率(%)</strong></span>
-            </div>
-          </div>
-
-          <!-- 状态2：落子后，选择观测或结束回合 -->
+        <!-- 底部动作栏（仅在观测决策 / 坍缩确认 / 终局时出现） -->
+        <div class="action-dock hidden" id="actionDock">
+          <!-- 状态：决定是否观测 -->
           <div class="dock-panel hidden" id="dockDecide">
-            <div class="dock-info">
-              <span class="dock-strong" id="dockDecideText">落子完成！是否消耗 1 次机会进行量子观测？</span>
-              <span class="dock-sub" id="dockDecideSub">若双方同时连成五子，由观测方获胜</span>
-            </div>
+            <span class="dock-strong" id="dockDecideText">是否观测？</span>
             <div class="dock-btns">
               <button class="observe-btn" id="btnObserve">
-                <span class="pulse-ring"></span>
-                ⚡ 量子观测 (<span id="observeRemainBadge">5</span>)
+                ⚡ 观测 (<span id="observeRemainBadge">5</span>)
               </button>
-              <button class="secondary-btn" id="btnEndTurn">不观测，结束回合 →</button>
+              <button class="secondary-btn" id="btnEndTurn">跳过 →</button>
             </div>
           </div>
 
-          <!-- 状态3：观测完成但未分胜负 -->
+          <!-- 状态：观测未成五 -->
           <div class="dock-panel hidden" id="dockObserved">
-            <div class="dock-info">
-              <span class="dock-strong" id="dockObservedTitle">观测结果：未连成五子！</span>
-              <span class="dock-sub" id="dockObservedSub">棋盘将恢复至观测前的量子叠加态并继续对局</span>
-            </div>
+            <span class="dock-strong" id="dockObservedTitle">未成五</span>
             <div class="dock-btns">
-              <button class="ghost-btn" id="btnPeekQuantum">按住对比量子态</button>
-              <button class="primary-btn" id="btnRestoreQuantum">恢复量子态，继续对局 →</button>
+              <button class="ghost-btn" id="btnPeekQuantum">按住对比</button>
+              <button class="primary-btn" id="btnRestoreQuantum">继续 →</button>
             </div>
           </div>
 
-          <!-- 状态4：对局已结束 -->
+          <!-- 状态：对局结束 -->
           <div class="dock-panel hidden" id="dockGameOver">
-            <div class="dock-info">
-              <span class="dock-strong" id="dockGameOverText">对局已结束</span>
-              <span class="dock-sub" id="dockGameOverSub">可切换对比观测前后的量子棋盘</span>
-            </div>
+            <span class="dock-strong" id="dockGameOverText">终局</span>
             <div class="dock-btns">
-              <button class="ghost-btn" id="btnPeekGameOver">切换量子态视图</button>
-              <button class="primary-btn" id="btnRestartDock">新开一局</button>
+              <button class="ghost-btn" id="btnPeekGameOver">量子态</button>
+              <button class="primary-btn" id="btnRestartDock">再来一局</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 右侧信息面板 -->
+      <!-- 右侧极简信息栏 -->
       <aside class="sidebar">
         <!-- 双方玩家卡片 -->
         <div class="players-grid">
@@ -164,26 +144,20 @@
             <div class="player-head">
               <div class="player-title">
                 <span class="stone-dot black"></span>
-                <div>
-                  <div class="player-name" id="nameBlack">黑方（先手）</div>
-                  <div class="player-goal">目标：观测成 5 黑</div>
-                </div>
+                <span class="player-name" id="nameBlack">黑方</span>
               </div>
-              <span class="turn-tag" id="tagBlack">当前回合</span>
+              <span class="turn-tag" id="tagBlack">回合</span>
             </div>
 
-            <div class="next-stone-row">
-              <span class="meta-label">下一手棋子</span>
+            <div class="card-row">
               <div class="stone-cycle">
-                <span class="cycle-chip s90 active" id="chipB90" title="90% 黑 / 10% 白">90</span>
-                <span class="cycle-arrow">⇄</span>
-                <span class="cycle-chip s70" id="chipB70" title="70% 黑 / 30% 白">70</span>
+                <button class="cycle-chip s90 active" type="button" id="chipB90" data-player="B" data-prob="90">90</button>
+                <button class="cycle-chip s70" type="button" id="chipB70" data-player="B" data-prob="70">70</button>
               </div>
-            </div>
-
-            <div class="obs-row">
-              <span class="meta-label">剩余观测 <strong id="obsCountBlack">5</strong>/5</span>
-              <div class="obs-pips" id="obsPipsBlack"></div>
+              <div class="obs-inline">
+                <div class="obs-pips" id="obsPipsBlack"></div>
+                <span class="obs-num" id="obsCountBlack">5</span>
+              </div>
             </div>
           </div>
 
@@ -191,70 +165,59 @@
             <div class="player-head">
               <div class="player-title">
                 <span class="stone-dot white"></span>
-                <div>
-                  <div class="player-name" id="nameWhite">白方（后手）</div>
-                  <div class="player-goal">目标：观测成 5 白</div>
-                </div>
+                <span class="player-name" id="nameWhite">白方</span>
               </div>
-              <span class="turn-tag" id="tagWhite">等待中</span>
+              <span class="turn-tag" id="tagWhite">等待</span>
             </div>
 
-            <div class="next-stone-row">
-              <span class="meta-label">下一手棋子</span>
+            <div class="card-row">
               <div class="stone-cycle">
-                <span class="cycle-chip s10 active" id="chipW10" title="10% 黑 / 90% 白">10</span>
-                <span class="cycle-arrow">⇄</span>
-                <span class="cycle-chip s30" id="chipW30" title="30% 黑 / 70% 白">30</span>
+                <button class="cycle-chip s10 active" type="button" id="chipW10" data-player="W" data-prob="10">10</button>
+                <button class="cycle-chip s30" type="button" id="chipW30" data-player="W" data-prob="30">30</button>
               </div>
-            </div>
-
-            <div class="obs-row">
-              <span class="meta-label">剩余观测 <strong id="obsCountWhite">5</strong>/5</span>
-              <div class="obs-pips" id="obsPipsWhite"></div>
+              <div class="obs-inline">
+                <div class="obs-pips" id="obsPipsWhite"></div>
+                <span class="obs-num" id="obsCountWhite">5</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- 量子概率仪表盘 -->
+        <!-- 胜率辅助（默认收起，保持极简） -->
         <div class="panel-card">
-          <div class="panel-header">
-            <h3>量子概率辅助</h3>
+          <div class="panel-header compact-header">
+            <h3>胜率辅助</h3>
             <label class="switch">
-              <input type="checkbox" id="toggleProbHelper" checked />
+              <input type="checkbox" id="toggleProbHelper" />
               <span class="slider"></span>
             </label>
           </div>
-          <div class="prob-body" id="probBody">
-            <p class="prob-caption" id="probCaption">若此刻由当前方观测，即时胜率估算（蒙特卡洛 3000 次）：</p>
-            <div class="prob-bar-wrap">
-              <div class="prob-bar">
-                <div class="bar-seg seg-black" id="barBlack" style="width: 0%"></div>
-                <div class="bar-seg seg-none" id="barNone" style="width: 100%"></div>
-                <div class="bar-seg seg-white" id="barWhite" style="width: 0%"></div>
-              </div>
-              <div class="prob-nums">
-                <span class="p-black">黑胜 <strong id="valProbBlack">0.0%</strong></span>
-                <span class="p-none">未分 <strong id="valProbNone">100.0%</strong></span>
-                <span class="p-white">白胜 <strong id="valProbWhite">0.0%</strong></span>
-              </div>
+          <div class="prob-body hidden" id="probBody">
+            <div class="prob-bar">
+              <div class="bar-seg seg-black" id="barBlack" style="width: 0%"></div>
+              <div class="bar-seg seg-none" id="barNone" style="width: 100%"></div>
+              <div class="bar-seg seg-white" id="barWhite" style="width: 0%"></div>
             </div>
-            <div class="top-lines" id="topLines">
-              <div class="empty-muted">至少落满 5 颗棋子后将显示最具威胁的五连候选线。</div>
+            <div class="prob-nums">
+              <span class="p-black">黑 <strong id="valProbBlack">0%</strong></span>
+              <span class="p-none">平 <strong id="valProbNone">100%</strong></span>
+              <span class="p-white">白 <strong id="valProbWhite">0%</strong></span>
             </div>
+            <div class="top-lines" id="topLines"></div>
           </div>
         </div>
 
-        <!-- 显示选项 -->
+        <!-- 极简选项 -->
         <div class="panel-card compact-card">
           <div class="option-row">
-            <span>观测时标注“叛变”棋子</span>
+            <span>叛变标记</span>
             <label class="switch">
               <input type="checkbox" id="toggleBetrayers" checked />
               <span class="slider"></span>
             </label>
           </div>
           <div class="option-row">
-            <span>显示坐标标尺</span>
+            <span>坐标</span>
             <label class="switch">
               <input type="checkbox" id="toggleCoords" checked />
               <span class="slider"></span>
@@ -264,13 +227,11 @@
 
         <!-- 观测记录 -->
         <div class="panel-card history-card">
-          <div class="panel-header">
-            <h3>观测日志</h3>
-            <span class="move-counter" id="moveCounter">第 0 手</span>
+          <div class="panel-header compact-header">
+            <h3>观测记录</h3>
+            <span class="move-counter" id="moveCounter">0 手</span>
           </div>
-          <div class="history-list" id="historyList">
-            <div class="empty-muted">尚未进行任何量子观测。</div>
-          </div>
+          <div class="history-list" id="historyList"></div>
         </div>
       </aside>
     </main>
@@ -280,159 +241,141 @@
   <div class="modal-backdrop hidden" id="onlineModal" role="dialog" aria-modal="true" aria-labelledby="onlineTitle">
     <div class="modal-card online-modal-card">
       <div class="modal-head">
-        <h2 id="onlineTitle">🌐 在线联机 · 二人房间</h2>
+        <h2 id="onlineTitle">🌐 二人联机</h2>
         <button class="close-btn" id="btnCloseOnline" aria-label="关闭">✕</button>
       </div>
       <div class="modal-body">
-        <!-- 联机状态/错误提示 -->
         <div class="net-alert hidden" id="netAlert"></div>
 
-        <!-- 视图 A：建房 / 加入选择 -->
         <div id="lobbyFormView">
           <div class="lobby-grid">
-            <!-- 创建房间 -->
             <div class="lobby-box">
-              <h3>创建新房间</h3>
-              <p class="lobby-desc">随机生成 5 位大写字母与数字组合的房间号，分享给好友即可开局。</p>
-
+              <h3>创建房间</h3>
               <div class="form-row">
-                <label>棋盘尺寸</label>
+                <label>棋盘</label>
                 <div class="segmented small-seg" id="lobbySizeGroup">
                   <button class="seg-btn active" type="button" data-lobby-size="15">15×15</button>
                   <button class="seg-btn" type="button" data-lobby-size="19">19×19</button>
                 </div>
               </div>
-
               <div class="form-row">
-                <label>先后手分配</label>
+                <label>执子</label>
                 <div class="segmented small-seg" id="lobbySideGroup">
-                  <button class="seg-btn active" type="button" data-lobby-side="B">我执黑</button>
-                  <button class="seg-btn" type="button" data-lobby-side="W">我执白</button>
+                  <button class="seg-btn active" type="button" data-lobby-side="B">黑</button>
+                  <button class="seg-btn" type="button" data-lobby-side="W">白</button>
                   <button class="seg-btn" type="button" data-lobby-side="random">随机</button>
                 </div>
               </div>
-
-              <button class="primary-btn full-btn" id="btnCreateRoom" type="button">
-                创建房间并生成 5 位房间号
-              </button>
+              <button class="primary-btn full-btn" id="btnCreateRoom" type="button">生成房间号</button>
             </div>
 
-            <!-- 加入房间 -->
             <div class="lobby-box">
-              <h3>加入好友房间</h3>
-              <p class="lobby-desc">输入好友发来的 5 位房间号（不区分大小写，自动转大写）。</p>
-
+              <h3>加入房间</h3>
               <div class="code-input-wrap">
                 <input
                   type="text"
                   id="inputRoomCode"
                   class="room-code-input"
                   maxlength="5"
-                  placeholder="如 K7M2X"
+                  placeholder="5位房间号"
                   autocomplete="off"
                   spellcheck="false"
                 />
               </div>
-
-              <button class="observe-btn full-btn" id="btnJoinRoom" type="button">
-                加入房间对弈 →
-              </button>
+              <button class="observe-btn full-btn" id="btnJoinRoom" type="button">加入 →</button>
             </div>
           </div>
 
-          <!-- 联机线路设置 -->
           <div class="transport-box">
             <div class="transport-head">
-              <span class="transport-title">联机线路</span>
+              <span class="transport-title">线路</span>
               <div class="segmented small-seg" id="transportGroup">
-                <button class="seg-btn active" type="button" data-transport="p2p">免服务器 P2P（默认）</button>
-                <button class="seg-btn" type="button" data-transport="ws">自建 WebSocket 服务器</button>
+                <button class="seg-btn active" type="button" data-transport="p2p">P2P 免服</button>
+                <button class="seg-btn" type="button" data-transport="ws">自建 WS</button>
               </div>
             </div>
-            <p class="transport-note" id="p2pNote">
-              无需服务器即可直接通过 WebRTC 点对点联机；若双方处于严格防火墙/校园网下连接较慢，可切换为「自建 WebSocket 服务器」。
-            </p>
             <div class="ws-config hidden" id="wsConfig">
               <input
                 type="text"
                 id="inputWsUrl"
                 class="ws-url-input"
-                placeholder="wss://your-domain.com/ws 或 ws://localhost:3000/ws"
+                placeholder="wss://your-domain/ws"
               />
-              <p class="transport-note">
-                仓库内已附带轻量 Node.js 服务端（<code>server/</code>），部署后填入 <code>wss://你的域名/ws</code> 即可获得超低延迟稳定联机。
-              </p>
             </div>
           </div>
         </div>
 
-        <!-- 视图 B：等待对手加入 -->
         <div class="waiting-view hidden" id="lobbyWaitingView">
-          <div class="waiting-label">房间创建成功 · 5 位房间号</div>
           <div class="big-room-code" id="bigRoomCode">-----</div>
           <div class="waiting-actions">
-            <button class="secondary-btn" id="btnCopyCode" type="button">📋 复制房间号</button>
-            <button class="primary-btn" id="btnCopyLink" type="button">🔗 复制邀请链接</button>
+            <button class="secondary-btn" id="btnCopyCode" type="button">复制房间号</button>
+            <button class="primary-btn" id="btnCopyLink" type="button">复制链接</button>
           </div>
           <div class="waiting-status">
             <span class="spinner"></span>
-            <span id="waitingStatusText">等待对手加入房间（1/2）…</span>
+            <span id="waitingStatusText">等待加入 (1/2)</span>
           </div>
-          <button class="ghost-btn" id="btnCancelWait" type="button">取消房间</button>
+          <button class="ghost-btn" id="btnCancelWait" type="button">取消</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 规则说明弹窗 -->
+  <!-- 玩法说明弹窗 -->
   <div class="modal-backdrop hidden" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h2 id="rulesTitle">量子五子棋规则说明</h2>
+        <h2 id="rulesTitle">玩法说明</h2>
         <button class="close-btn" id="btnCloseRules" aria-label="关闭">✕</button>
       </div>
       <div class="modal-body">
         <div class="rule-block">
-          <h4>1. 四种量子棋子（黑棋概率）</h4>
-          <p>棋子在未观测前处于叠加态，棋面上的数字代表<strong>观测时坍缩为黑棋的概率（%）</strong>，其余概率为白棋：</p>
+          <h4>1. 量子棋子（数字 = 黑棋概率 %）</h4>
+          <p>棋子在未观测前处于叠加态，棋面数字表示观测时坍缩为<strong>黑棋</strong>的概率，其余概率坍缩为白棋：</p>
           <div class="stone-table">
-            <div class="st-item"><span class="mini-stone s90">90</span><div><strong>强黑</strong><br>90% 黑 / 10% 白</div></div>
-            <div class="st-item"><span class="mini-stone s70">70</span><div><strong>弱黑</strong><br>70% 黑 / 30% 白</div></div>
-            <div class="st-item"><span class="mini-stone s30">30</span><div><strong>弱白</strong><br>30% 黑 / 70% 白</div></div>
-            <div class="st-item"><span class="mini-stone s10">10</span><div><strong>强白</strong><br>10% 黑 / 90% 白</div></div>
+            <div class="st-item"><span class="mini-stone s90">90</span><div><strong>强黑</strong> · 90% 黑 / 10% 白</div></div>
+            <div class="st-item"><span class="mini-stone s70">70</span><div><strong>弱黑</strong> · 70% 黑 / 30% 白</div></div>
+            <div class="st-item"><span class="mini-stone s30">30</span><div><strong>弱白</strong> · 30% 黑 / 70% 白</div></div>
+            <div class="st-item"><span class="mini-stone s10">10</span><div><strong>强白</strong> · 10% 黑 / 90% 白</div></div>
           </div>
         </div>
 
         <div class="rule-block">
-          <h4>2. 强弱交替落子</h4>
+          <h4>2. 落子规则</h4>
           <ul>
-            <li><strong>先手（黑方）</strong>：按 <code>90 → 70 → 90 → 70…</code> 严格交替落子。</li>
-            <li><strong>后手（白方）</strong>：按 <code>10 → 30 → 10 → 30…</code> 严格交替落子。</li>
+            <li><strong>前 4 手（开局限制）</strong>：双方依次按 <code>90 → 10 → 70 → 30</code> 固定落子（黑 90、白 10、黑 70、白 30）。</li>
+            <li><strong>第 5 手起（自由选择）</strong>：落子前可点击棋盘上方或右侧棋子图标自由切换——黑方自选 <code>90 / 70</code>，白方自选 <code>10 / 30</code>。</li>
           </ul>
         </div>
 
         <div class="rule-block">
-          <h4>3. 量子观测与波函数坍缩</h4>
+          <h4>3. 量子观测与坍缩</h4>
           <ul>
-            <li>每次落子后，当前玩家可自由选择<strong>立即观测</strong>，或<strong>不观测直接结束回合</strong>。</li>
-            <li><strong>次数限制</strong>：每局每人最多观测 <strong>5 次</strong>。即使己方观测次数用尽，在对手观测时仍可能获胜。</li>
-            <li>观测时，盘面所有棋子<strong>各自独立</strong>按概率随机坍缩为纯黑或纯白。</li>
-            <li>若本次观测<strong>无人连成五子</strong>，棋盘将完全恢复为未坍缩的量子叠加态继续对局；下次观测将重新独立抽签，颜色可能改变！</li>
+            <li>第 5 手起，每次落子后可选择发起<strong>⚡ 观测</strong>或<strong>跳过</strong>，每人每局最多观测 <strong>5 次</strong>。</li>
+            <li>观测瞬间，盘面所有棋子各自独立按概率随机坍缩为纯黑或纯白。</li>
+            <li>若未出现五连，棋盘恢复为未坍缩的量子叠加态继续对局；下次观测将重新独立抽签。</li>
           </ul>
         </div>
 
         <div class="rule-block">
-          <h4>4. 胜负判定与禁手说明</h4>
+          <h4>4. 胜负与禁手</h4>
           <ul>
-            <li>观测瞬间，横、竖、斜任意方向出现<strong>连续 5 颗及以上</strong>己方颜色棋子即获胜。</li>
-            <li><strong>同时连成五子</strong>：若观测瞬间黑白双方同时达成五连，则<strong>发起本次观测的一方获胜</strong>！</li>
-            <li><strong>无禁手规则</strong>：不设三三、四四、长连禁手，连成 6 子及以上同样判胜。</li>
-            <li>若双方均耗尽 5 次观测仍未分胜负（或棋盘落满），则判为平局。</li>
+            <li>观测时横、竖、斜任意方向连成 <strong>5 颗及以上</strong>己方颜色即获胜；<strong>无三三、四四、长连禁手</strong>。</li>
+            <li><strong>同时成五</strong>：若黑白双方在同一次观测中同时连成五子，由<strong>发起观测的一方获胜</strong>。</li>
+            <li>己方观测次数用尽后，仍可在对手发起观测时获胜；双方观测均用尽且未分胜负则平局。</li>
+          </ul>
+        </div>
+
+        <div class="rule-block">
+          <h4>5. 在线联机</h4>
+          <ul>
+            <li>点击顶部 <code>🌐 联机</code> 创建 5 位房间号（大写字母 + 数字），将房间号或邀请链接发给好友即可双人对弈。</li>
+            <li>默认免服务器 P2P 直连；若网络受限，可切换「自建 WS」接入自托管 WebSocket 服务端。</li>
           </ul>
         </div>
       </div>
       <div class="modal-foot">
-        <button class="primary-btn" id="btnGotIt">明白了，开始对弈</button>
+        <button class="primary-btn" id="btnGotIt">知道了</button>
       </div>
     </div>
   </div>

@@ -258,9 +258,14 @@ wss.on("connection", (ws) => {
       ) {
         return;
       }
-      const placed = room.engine.placeStone(msg.r, msg.c);
+      const placed = room.engine.placeStone(msg.r, msg.c, msg.prob);
       if (placed) {
-        sendJson(other.ws, { type: "place", r: msg.r, c: msg.c });
+        sendJson(other.ws, {
+          type: "place",
+          r: placed.r,
+          c: placed.c,
+          prob: placed.prob,
+        });
       }
       return;
     }

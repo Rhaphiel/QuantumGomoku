@@ -13,6 +13,8 @@
   const phasePill = document.getElementById("phasePill");
   const phaseLabel = document.getElementById("phaseLabel");
   const turnPrompt = document.getElementById("turnPrompt");
+  const stagePicker = document.getElementById("stagePicker");
+  const lockBadge = document.getElementById("lockBadge");
   const btnUndo = document.getElementById("btnUndo");
 
   // 联机状态条
@@ -32,7 +34,6 @@
   const btnCreateRoom = document.getElementById("btnCreateRoom");
   const inputRoomCode = document.getElementById("inputRoomCode");
   const btnJoinRoom = document.getElementById("btnJoinRoom");
-  const p2pNote = document.getElementById("p2pNote");
   const wsConfig = document.getElementById("wsConfig");
   const inputWsUrl = document.getElementById("inputWsUrl");
   const bigRoomCode = document.getElementById("bigRoomCode");
@@ -42,24 +43,20 @@
   const btnCancelWait = document.getElementById("btnCancelWait");
 
   // 底部动作栏
-  const dockPlace = document.getElementById("dockPlace");
-  const dockPlaceHint = document.getElementById("dockPlaceHint");
+  const actionDock = document.getElementById("actionDock");
   const dockDecide = document.getElementById("dockDecide");
   const dockDecideText = document.getElementById("dockDecideText");
-  const dockDecideSub = document.getElementById("dockDecideSub");
   const btnObserve = document.getElementById("btnObserve");
   const observeRemainBadge = document.getElementById("observeRemainBadge");
   const btnEndTurn = document.getElementById("btnEndTurn");
 
   const dockObserved = document.getElementById("dockObserved");
   const dockObservedTitle = document.getElementById("dockObservedTitle");
-  const dockObservedSub = document.getElementById("dockObservedSub");
   const btnPeekQuantum = document.getElementById("btnPeekQuantum");
   const btnRestoreQuantum = document.getElementById("btnRestoreQuantum");
 
   const dockGameOver = document.getElementById("dockGameOver");
   const dockGameOverText = document.getElementById("dockGameOverText");
-  const dockGameOverSub = document.getElementById("dockGameOverSub");
   const btnPeekGameOver = document.getElementById("btnPeekGameOver");
   const btnRestartDock = document.getElementById("btnRestartDock");
 
@@ -87,7 +84,6 @@
 
   const toggleProbHelper = document.getElementById("toggleProbHelper");
   const probBody = document.getElementById("probBody");
-  const probCaption = document.getElementById("probCaption");
   const barBlack = document.getElementById("barBlack");
   const barNone = document.getElementById("barNone");
   const barWhite = document.getElementById("barWhite");
@@ -260,7 +256,7 @@
       btn.textContent = doneText || "已复制 ✓";
       setTimeout(() => {
         btn.textContent = orig;
-      }, 1600);
+      }, 1500);
     };
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -271,6 +267,17 @@
     } else {
       fallback();
       flash();
+    }
+  }
+
+  /** 切换当前选中落子概率（第 5 手起自由选择） */
+  function selectStoneProb(player, prob) {
+    if (engine.phase !== "place") return;
+    if (engine.isOpeningLocked()) return;
+    if (player !== engine.currentPlayer) return;
+    if (!isMyTurn()) return;
+    if (engine.setSelectedProb(player, prob)) {
+      renderUI();
     }
   }
 
@@ -572,55 +579,55 @@
 
     const collapsedMode = isShowingCollapsed();
     const online = isOnlineMode();
-    boardFrame.classList.toggle("observed-mode", collapsedMode);
+    const openingLocked = engine.isOpeningLocked();
+    const isBlackTurn = engine.currentPlayer === "B";
+    const curName = isBlackTurn ? "黑方" : "白方";
+    const myTurnNow = isMyTurn();
 
-    // 棋盘手势反馈
+    boardFrame.classList.toggle("observed-mode", collapsedMode);
     canvas.style.cursor =
-      engine.phase === "place" && isMyTurn() ? "pointer" : "default";
+      engine.phase === "place" && myTurnNow ? "pointer" : "default";
 
     // 联机状态条
     if (online) {
       onlineBar.classList.remove("hidden");
       connDot.classList.toggle("offline", !onlineState.connected);
-      onlineRoomPill.textContent = `房间 ${onlineState.code}`;
+      onlineRoomPill.textContent = onlineState.code;
       onlineRolePill.textContent =
-        onlineState.myColor === "B" ? "你执黑（先手）" : "你执白（后手）";
+        onlineState.myColor === "B" ? "你·黑" : "你·白";
       onlineTransportPill.textContent =
         onlineState.transport === "ws" ? "WS" : "P2P";
-      boardSizeGroup.style.opacity = "0.5";
+      boardSizeGroup.style.opacity = "0.45";
       boardSizeGroup.style.pointerEvents = "none";
-      btnNewGame.textContent = "联机房间";
+      btnNewGame.textContent = "房间";
     } else {
       onlineBar.classList.add("hidden");
       boardSizeGroup.style.opacity = "";
       boardSizeGroup.style.pointerEvents = "";
-      btnNewGame.textContent = "新开一局";
+      btnNewGame.textContent = "重开";
     }
 
     // 阶段徽章
     if (collapsedMode) {
       phasePill.className = "phase-pill collapsed";
       phaseLabel.textContent =
-        engine.phase === "gameover" ? "终局观测结果" : "观测坍缩态";
+        engine.phase === "gameover" ? "终局" : "观测态";
     } else {
       phasePill.className = "phase-pill quantum";
-      phaseLabel.textContent = "量子叠加态";
+      phaseLabel.textContent = "叠加态";
     }
 
     // 玩家名称
     if (online) {
       nameBlack.textContent =
-        onlineState.myColor === "B" ? "黑方（你 · 先手）" : "黑方（对手 · 先手）";
+        onlineState.myColor === "B" ? "黑方（你）" : "黑方（对手）";
       nameWhite.textContent =
-        onlineState.myColor === "W" ? "白方（你 · 后手）" : "白方（对手 · 后手）";
+        onlineState.myColor === "W" ? "白方（你）" : "白方（对手）";
     } else {
-      nameBlack.textContent =
-        gameMode === "ai-black" ? "黑方（AI 先手）" : "黑方（先手）";
-      nameWhite.textContent =
-        gameMode === "ai-white" ? "白方（AI 后手）" : "白方（后手）";
+      nameBlack.textContent = gameMode === "ai-black" ? "黑方 · AI" : "黑方";
+      nameWhite.textContent = gameMode === "ai-white" ? "白方 · AI" : "白方";
     }
 
-    const isBlackTurn = engine.currentPlayer === "B";
     cardBlack.classList.toggle(
       "active",
       engine.phase !== "gameover" && isBlackTurn
@@ -632,157 +639,156 @@
 
     if (engine.phase === "gameover") {
       tagBlack.textContent =
-        engine.winner === "B" ? "胜者" : engine.winner === "D" ? "平局" : "败北";
+        engine.winner === "B" ? "胜" : engine.winner === "D" ? "平" : "负";
       tagWhite.textContent =
-        engine.winner === "W" ? "胜者" : engine.winner === "D" ? "平局" : "败北";
+        engine.winner === "W" ? "胜" : engine.winner === "D" ? "平" : "负";
     } else {
-      tagBlack.textContent = isBlackTurn
-        ? engine.phase === "decide"
-          ? "决定观测"
-          : engine.phase === "observed"
-          ? "查看坍缩"
-          : "落子中"
-        : "等待中";
-      tagWhite.textContent = !isBlackTurn
-        ? engine.phase === "decide"
-          ? "决定观测"
-          : engine.phase === "observed"
-          ? "查看坍缩"
-          : "落子中"
-        : "等待中";
+      tagBlack.textContent = isBlackTurn ? "回合" : "等待";
+      tagWhite.textContent = !isBlackTurn ? "回合" : "等待";
     }
 
-    chipB90.classList.toggle("active", engine.nextIsStrong.B);
-    chipB70.classList.toggle("active", !engine.nextIsStrong.B);
-    chipW10.classList.toggle("active", engine.nextIsStrong.W);
-    chipW30.classList.toggle("active", !engine.nextIsStrong.W);
+    // 双方棋子选择器状态（前4手锁定，第5手起可点击切换）
+    const allowedB = engine.getAllowedProbs("B");
+    const allowedW = engine.getAllowedProbs("W");
+    const nextB = engine.getNextProb("B");
+    const nextW = engine.getNextProb("W");
+
+    const canPickB =
+      engine.phase === "place" && !openingLocked && isBlackTurn && myTurnNow;
+    const canPickW =
+      engine.phase === "place" && !openingLocked && !isBlackTurn && myTurnNow;
+
+    chipB90.classList.toggle("active", nextB === 90);
+    chipB70.classList.toggle("active", nextB === 70);
+    chipB90.disabled = !canPickB || !allowedB.includes(90);
+    chipB70.disabled = !canPickB || !allowedB.includes(70);
+
+    chipW10.classList.toggle("active", nextW === 10);
+    chipW30.classList.toggle("active", nextW === 30);
+    chipW10.disabled = !canPickW || !allowedW.includes(10);
+    chipW30.disabled = !canPickW || !allowedW.includes(30);
+
+    // 棋盘上方极简状态条 & 快捷切子器
+    if (online && !onlineState.connected && engine.phase !== "gameover") {
+      turnPrompt.innerHTML = `<strong style="color:#b91c1c;">对手已断线</strong>`;
+      stagePicker.classList.add("hidden");
+      lockBadge.classList.add("hidden");
+    } else if (engine.phase === "place") {
+      const probs = isBlackTurn ? [90, 70] : [10, 30];
+      const allowed = engine.getAllowedProbs(engine.currentPlayer);
+      const selected = engine.getNextProb(engine.currentPlayer);
+      const interactive = !openingLocked && myTurnNow;
+
+      if (online) {
+        turnPrompt.innerHTML =
+          engine.currentPlayer === onlineState.myColor
+            ? `<strong>你</strong>`
+            : `<strong>对手</strong>`;
+      } else if (isAIPlayer(engine.currentPlayer)) {
+        turnPrompt.innerHTML = `<strong>AI</strong>`;
+      } else {
+        turnPrompt.innerHTML = `<strong>${curName}</strong>`;
+      }
+
+      stagePicker.innerHTML = "";
+      stagePicker.classList.remove("hidden");
+      probs.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pick-chip s${p}` + (selected === p ? " active" : "");
+        btn.textContent = String(p);
+        btn.disabled = !interactive || !allowed.includes(p);
+        btn.addEventListener("click", () =>
+          selectStoneProb(engine.currentPlayer, p)
+        );
+        stagePicker.appendChild(btn);
+      });
+
+      lockBadge.classList.toggle("hidden", !openingLocked);
+    } else if (engine.phase === "decide") {
+      stagePicker.classList.add("hidden");
+      lockBadge.classList.add("hidden");
+      const coord = engine.formatCoord(engine.lastMove.r, engine.lastMove.c);
+      turnPrompt.innerHTML = `<strong>${curName}</strong> · ${coord}`;
+    } else if (engine.phase === "observed") {
+      stagePicker.classList.add("hidden");
+      lockBadge.classList.add("hidden");
+      const obs = engine.lastObservation;
+      turnPrompt.innerHTML = `黑 ${obs.blackMaxRun} 连 · 白 ${obs.whiteMaxRun} 连`;
+    } else {
+      stagePicker.classList.add("hidden");
+      lockBadge.classList.add("hidden");
+      turnPrompt.innerHTML =
+        engine.winner === "D"
+          ? `<strong>平局</strong>`
+          : `<strong>${engine.winner === "B" ? "黑方" : "白方"}胜</strong>`;
+    }
 
     renderObsPips(obsPipsBlack, engine.observationsLeft.B);
     renderObsPips(obsPipsWhite, engine.observationsLeft.W);
     obsCountBlack.textContent = engine.observationsLeft.B;
     obsCountWhite.textContent = engine.observationsLeft.W;
 
-    moveCounter.textContent = `第 ${engine.moveHistory.length} 手`;
-
-    // 联机模式禁用悔棋
+    moveCounter.textContent = `${engine.moveHistory.length} 手`;
     btnUndo.disabled = online || aiBusy || !engine.canUndo();
 
-    // 顶部提示
-    const curName = isBlackTurn ? "黑方" : "白方";
-    const nextProb = engine.getNextProb(engine.currentPlayer);
-    if (online && !onlineState.connected && engine.phase !== "gameover") {
-      turnPrompt.innerHTML = `<strong style="color:#b91c1c;">对手已断线</strong> · 可离开房间重新创建`;
-    } else if (engine.phase === "place") {
-      if (online) {
-        if (engine.currentPlayer === onlineState.myColor) {
-          turnPrompt.innerHTML = `轮到 <strong>你（${curName}）</strong> 落子 · 本手落 <span class="inline-stone s${nextProb}">${nextProb}</span>`;
-        } else {
-          turnPrompt.innerHTML = `等待 <strong>对手（${curName}）</strong> 落下 <span class="inline-stone s${nextProb}">${nextProb}</span>…`;
-        }
-      } else if (isAIPlayer(engine.currentPlayer)) {
-        turnPrompt.innerHTML = `<strong>${curName} (AI)</strong> 正在计算概率落子…`;
-      } else {
-        turnPrompt.innerHTML = `${
-          isBlackTurn ? "先手" : "后手"
-        } <strong>${curName}</strong> 回合 · 本手落 <span class="inline-stone s${nextProb}">${nextProb}</span>`;
-      }
-    } else if (engine.phase === "decide") {
-      const coord = engine.formatCoord(engine.lastMove.r, engine.lastMove.c);
-      if (online && engine.currentPlayer !== onlineState.myColor) {
-        turnPrompt.innerHTML = `<strong>对手（${curName}）</strong> 落子于 <strong>${coord}</strong> · 等待其决定是否观测…`;
-      } else {
-        turnPrompt.innerHTML = `<strong>${
-          online ? "你" : curName
-        }</strong> 已落子于 <strong>${coord}</strong> · 是否发起量子观测？`;
-      }
-    } else if (engine.phase === "observed") {
-      const obs = engine.lastObservation;
-      turnPrompt.innerHTML = `<strong>${
-        obs.observer === "B" ? "黑方" : "白方"
-      }</strong> 第 ${obs.observerAttempt} 次观测完成 · 未出现五连`;
-    } else {
-      turnPrompt.innerHTML =
-        engine.winner === "D"
-          ? `<strong>平局</strong> · ${engine.winReason}`
-          : `<strong>${engine.winner === "B" ? "黑方" : "白方"}获胜！</strong>`;
-    }
-
-    // 底部动作停靠栏
-    dockPlace.classList.add("hidden");
+    // 底部动作栏：落子阶段完全隐藏，保持极简
     dockDecide.classList.add("hidden");
     dockObserved.classList.add("hidden");
     dockGameOver.classList.add("hidden");
 
     if (engine.phase === "place") {
-      dockPlace.classList.remove("hidden");
-      const count = engine.getStoneCount();
-      if (online && engine.currentPlayer !== onlineState.myColor) {
-        dockPlaceHint.textContent = `当前为对手（${curName}）回合，请等待对手落子。`;
-      } else if (count < 4) {
-        dockPlaceHint.textContent = `点击交叉点落子（满 5 颗棋子后将解锁「量子观测」选项）。`;
-      } else if (engine.observationsLeft[engine.currentPlayer] === 0) {
-        dockPlaceHint.textContent = `${curName}已用尽 5 次观测机会，本手落子后将自动切换回合（仍可在对方观测时获胜）。`;
-      } else {
-        dockPlaceHint.textContent = `点击棋盘交叉点落下 ${nextProb} 棋子，落子后可选择是否进行「量子观测」。`;
-      }
-    } else if (engine.phase === "decide") {
-      dockDecide.classList.remove("hidden");
-      const rem = engine.observationsLeft[engine.currentPlayer];
-      observeRemainBadge.textContent = rem;
-      const canAct = isMyTurn() && rem > 0;
-      btnObserve.disabled = !canAct;
-      btnEndTurn.disabled = !isMyTurn();
+      actionDock.classList.add("hidden");
+    } else {
+      actionDock.classList.remove("hidden");
 
-      if (online && engine.currentPlayer !== onlineState.myColor) {
-        dockDecideText.textContent = `等待对手（${curName}）决定是否发起量子观测…`;
-        dockDecideSub.textContent = `对手剩余 ${rem} 次观测机会`;
-      } else if (onlineState.observingPending) {
-        dockDecideText.textContent = `正在同步量子波函数坍缩结果…`;
-        dockDecideSub.textContent = `请稍候`;
-      } else {
-        dockDecideText.textContent = `${
-          online ? "你已" : `${curName}`
-        }落子完成！是否消耗 1 次机会进行量子观测？`;
-        dockDecideSub.textContent = `剩余 ${rem} 次机会 · 若双方同时五连，由${curName}（观测方）获胜`;
-      }
-    } else if (engine.phase === "observed") {
-      dockObserved.classList.remove("hidden");
-      const obs = engine.lastObservation;
-      dockObservedTitle.textContent = `未连成五子！（本次最长：黑 ${obs.blackMaxRun} 连 / 白 ${obs.whiteMaxRun} 连）`;
-      dockObservedSub.textContent =
-        obs.betrayerCount > 0
-          ? `本轮共有 ${obs.betrayerCount} 颗棋子发生“叛变”！点击右侧恢复叠加态继续对局。`
-          : `所有棋子均按多数概率坍缩。点击右侧恢复叠加态继续对局。`;
-      btnRestoreQuantum.disabled = online && !onlineState.connected;
-    } else if (engine.phase === "gameover") {
-      dockGameOver.classList.remove("hidden");
-      dockGameOverText.textContent =
-        engine.winner === "D"
-          ? "本局平局"
-          : `${engine.winner === "B" ? "黑方" : "白方"}获胜！`;
-      dockGameOverSub.textContent = engine.winReason;
-      btnPeekGameOver.textContent = gameOverPeek
-        ? "返回终局坍缩视图"
-        : "查看终局量子态";
+      if (engine.phase === "decide") {
+        dockDecide.classList.remove("hidden");
+        const rem = engine.observationsLeft[engine.currentPlayer];
+        observeRemainBadge.textContent = rem;
+        btnObserve.disabled = !myTurnNow || rem <= 0;
+        btnEndTurn.disabled = !myTurnNow;
 
-      if (online) {
-        btnRestartDock.disabled = !onlineState.connected;
-        btnPlayAgain.disabled = !onlineState.connected;
-        if (onlineState.transport === "p2p" && onlineState.role === "guest") {
-          btnRestartDock.textContent = "请求再来一局";
-          btnPlayAgain.textContent = "请求再来一局";
-        } else if (onlineState.peerRematchRequested) {
-          btnRestartDock.textContent = "同意再来一局（互换先后手）";
-          btnPlayAgain.textContent = "同意再来一局（互换先后手）";
+        if (online && engine.currentPlayer !== onlineState.myColor) {
+          dockDecideText.textContent = `等待对手观测…`;
+        } else if (onlineState.observingPending) {
+          dockDecideText.textContent = `坍缩中…`;
         } else {
-          btnRestartDock.textContent = "再来一局（互换先后手）";
-          btnPlayAgain.textContent = "再来一局（互换先后手）";
+          dockDecideText.textContent = `${curName}决策`;
         }
-      } else {
-        btnRestartDock.disabled = false;
-        btnPlayAgain.disabled = false;
-        btnRestartDock.textContent = "新开一局";
-        btnPlayAgain.textContent = "再来一局";
+      } else if (engine.phase === "observed") {
+        dockObserved.classList.remove("hidden");
+        const obs = engine.lastObservation;
+        dockObservedTitle.textContent =
+          obs.betrayerCount > 0
+            ? `未成五 · 叛变 ${obs.betrayerCount} 子`
+            : `未成五`;
+        btnRestoreQuantum.disabled = online && !onlineState.connected;
+      } else if (engine.phase === "gameover") {
+        dockGameOver.classList.remove("hidden");
+        dockGameOverText.textContent =
+          engine.winner === "D"
+            ? "平局"
+            : `${engine.winner === "B" ? "黑方" : "白方"}胜`;
+        btnPeekGameOver.textContent = gameOverPeek ? "坍缩态" : "量子态";
+
+        if (online) {
+          btnRestartDock.disabled = !onlineState.connected;
+          btnPlayAgain.disabled = !onlineState.connected;
+          const lbl =
+            onlineState.transport === "p2p" && onlineState.role === "guest"
+              ? "请求重开"
+              : onlineState.peerRematchRequested
+              ? "同意重开"
+              : "再来一局";
+          btnRestartDock.textContent = lbl;
+          btnPlayAgain.textContent = lbl;
+        } else {
+          btnRestartDock.disabled = false;
+          btnPlayAgain.disabled = false;
+          btnRestartDock.textContent = "再来一局";
+          btnPlayAgain.textContent = "再来一局";
+        }
       }
     }
 
@@ -795,7 +801,6 @@
     for (let i = 0; i < 5; i++) {
       const pip = document.createElement("span");
       pip.className = "obs-pip" + (i >= remain ? " used" : "");
-      pip.title = i < remain ? "可用观测次数" : "已消耗";
       container.appendChild(pip);
     }
   }
@@ -807,11 +812,7 @@
     }
     probBody.classList.remove("hidden");
 
-    const observer = engine.currentPlayer;
-    const obsName = observer === "B" ? "黑方" : "白方";
-    probCaption.textContent = `若此刻由${obsName}发起观测，单次胜率估算（含同时五连观测方胜）：`;
-
-    const odds = engine.estimateObservationOdds(observer, 2600);
+    const odds = engine.estimateObservationOdds(engine.currentPlayer, 2400);
     barBlack.style.width = `${odds.blackWin * 100}%`;
     barNone.style.width = `${odds.none * 100}%`;
     barWhite.style.width = `${odds.whiteWin * 100}%`;
@@ -821,27 +822,16 @@
     valProbWhite.textContent = `${(odds.whiteWin * 100).toFixed(1)}%`;
 
     const lines = engine.findTopCandidateLines(4);
-    if (lines.length === 0) {
-      topLinesEl.innerHTML = `<div class="empty-muted">${
-        engine.getStoneCount() < 5
-          ? "至少落满 5 颗棋子后将显示五连候选线概率。"
-          : "当前盘面尚无连成 5 颗棋子的完整线段。"
-      }</div>`;
-      return;
-    }
-
     topLinesEl.innerHTML = "";
     lines.forEach((ln) => {
       const el = document.createElement("div");
       el.className = "line-chip";
-      const probsStr = ln.cells.map((c) => c.prob).join("·");
       el.innerHTML = `
         <div class="line-left">
           <span class="line-tag ${ln.color === "B" ? "b" : "w"}">${
-        ln.color === "B" ? "黑五连" : "白五连"
+        ln.color === "B" ? "黑" : "白"
       }</span>
           <span>${ln.label}</span>
-          <span style="color:#788573;font-size:0.72rem;">(${probsStr})</span>
         </div>
         <span class="line-prob">${(ln.prob * 100).toFixed(1)}%</span>
       `;
@@ -858,40 +848,26 @@
   }
 
   function renderHistory() {
-    if (engine.observationLog.length === 0) {
-      historyList.innerHTML = `<div class="empty-muted">尚未进行任何量子观测。</div>`;
-      return;
-    }
-
     historyList.innerHTML = "";
     for (const rec of engine.observationLog) {
       const div = document.createElement("div");
       div.className = "hist-item";
-      const obsWho = rec.observer === "B" ? "黑方" : "白方";
+      const obsWho = rec.observer === "B" ? "黑" : "白";
       let badgeCls = "miss";
-      let badgeTxt = "未连成";
+      let badgeTxt = `${rec.blackMaxRun}/${rec.whiteMaxRun}`;
       if (rec.winner === "B") {
         badgeCls = "win-b";
-        badgeTxt = rec.blackWon && rec.whiteWon ? "双五连·黑胜" : "黑方胜";
+        badgeTxt = "黑胜";
       } else if (rec.winner === "W") {
         badgeCls = "win-w";
-        badgeTxt = rec.blackWon && rec.whiteWon ? "双五连·白胜" : "白方胜";
+        badgeTxt = "白胜";
       }
-
-      const betrayText =
-        rec.betrayerCount > 0
-          ? `叛变 ${rec.betrayerCount} 子（${rec.betrayers
-              .slice(0, 3)
-              .map((b) => `${b.coord}:${b.prob}→${b.actual === "B" ? "黑" : "白"}`)
-              .join("、")}${rec.betrayerCount > 3 ? "…" : ""}）`
-          : "无棋子叛变";
 
       div.innerHTML = `
         <div class="hist-top">
-          <span>#${rec.id} ${obsWho}第${rec.observerAttempt}次观测（第${rec.moveNumber}手）</span>
+          <span>#${rec.id} ${obsWho} · 第${rec.moveNumber}手</span>
           <span class="hist-outcome ${badgeCls}">${badgeTxt}</span>
         </div>
-        <div class="hist-meta">最长连子：黑 ${rec.blackMaxRun} / 白 ${rec.whiteMaxRun} · ${betrayText}</div>
       `;
       historyList.appendChild(div);
     }
@@ -906,16 +882,16 @@
 
   function showVictoryModal() {
     if (engine.winner === "D") {
-      victoryBadge.textContent = "对局结束";
-      victoryTitle.textContent = "平局！";
+      victoryBadge.textContent = "终局";
+      victoryTitle.textContent = "平局";
     } else if (isOnlineMode()) {
-      victoryBadge.textContent = "联机观测决胜";
+      victoryBadge.textContent = "观测决胜";
       victoryTitle.textContent =
-        engine.winner === onlineState.myColor ? "🎉 你获胜了！" : "对手获胜";
+        engine.winner === onlineState.myColor ? "你赢了" : "对手获胜";
     } else {
-      victoryBadge.textContent = "波函数坍缩决胜";
+      victoryBadge.textContent = "观测决胜";
       victoryTitle.textContent =
-        engine.winner === "B" ? "黑方获胜！" : "白方获胜！";
+        engine.winner === "B" ? "黑方获胜" : "白方获胜";
     }
     victoryDesc.textContent = engine.winReason;
     victoryOverlay.classList.remove("hidden");
@@ -967,9 +943,12 @@
       if (engine.phase === "place" && isAIPlayer(engine.currentPlayer)) {
         const move = window.QuantumAI.chooseMove(engine, engine.currentPlayer);
         if (move) {
-          const prob = engine.getNextProb(engine.currentPlayer);
-          engine.placeStone(move.r, move.c);
-          window.QuantumAudio.playPlace(prob === 90 || prob === 10);
+          const placed = engine.placeStone(move.r, move.c, move.prob);
+          if (placed) {
+            window.QuantumAudio.playPlace(
+              placed.prob === 90 || placed.prob === 10
+            );
+          }
           renderUI();
 
           if (engine.phase === "decide" && isAIPlayer(engine.currentPlayer)) {
@@ -985,18 +964,17 @@
                 engine.endTurnWithoutObserve();
                 renderUI();
               }
-            }, 520);
+            }, 500);
             return;
           }
         }
       }
       aiBusy = false;
       renderUI();
-    }, 480);
+    }, 440);
   }
 
   // ==================== 联机逻辑与弹窗管理 ====================
-  // 为 P2P 房主注入权威随机坍缩生成器
   net.collapseGenerator = () => {
     if (engine.phase !== "decide") return null;
     const collapsed = Array.from({ length: engine.size }, () =>
@@ -1011,23 +989,20 @@
   function openOnlineModal() {
     setNetAlert("");
     if (onlineState.active && onlineState.connected) {
-      // 已经在联机房间内 -> 显示当前房间号与分享链接
       lobbyFormView.classList.add("hidden");
       lobbyWaitingView.classList.remove("hidden");
       bigRoomCode.textContent = onlineState.code;
-      waitingStatusText.textContent = `当前正在房间 ${onlineState.code} 中对局（2/2）`;
-      btnCancelWait.textContent = "离开房间";
+      waitingStatusText.textContent = `对局中 (2/2)`;
+      btnCancelWait.textContent = "退出房间";
     } else if (!net.inRoom) {
       lobbyFormView.classList.remove("hidden");
       lobbyWaitingView.classList.add("hidden");
-      btnCancelWait.textContent = "取消房间";
+      btnCancelWait.textContent = "取消";
     }
     onlineModal.classList.remove("hidden");
   }
 
   function closeOnlineModal() {
-    // 若正在建房等待但未开局，关闭弹窗时保留等待或取消？
-    // 取消未开局的等待避免产生僵尸房间
     if (net.inRoom && !onlineState.connected) {
       net.disconnect(true);
       lobbyFormView.classList.remove("hidden");
@@ -1058,7 +1033,6 @@
     lobbyWaitingView.classList.add("hidden");
     victoryOverlay.classList.add("hidden");
 
-    // 清理 URL 参数中的 ?room=...
     const url = new URL(window.location.href);
     if (url.searchParams.has("room")) {
       url.searchParams.delete("room");
@@ -1077,16 +1051,9 @@
     document.querySelectorAll("[data-transport]").forEach((b) => {
       b.classList.toggle("active", b.dataset.transport === lobbyOptions.transport);
     });
-    if (lobbyOptions.transport === "ws") {
-      p2pNote.classList.add("hidden");
-      wsConfig.classList.remove("hidden");
-    } else {
-      p2pNote.classList.remove("hidden");
-      wsConfig.classList.add("hidden");
-    }
+    wsConfig.classList.toggle("hidden", lobbyOptions.transport !== "ws");
   }
 
-  // Net 事件绑定
   net.on("status", ({ message }) => {
     setNetAlert(message, "info");
   });
@@ -1107,8 +1074,8 @@
     onlineState.shareUrl = shareUrl;
     onlineState.transport = transport;
     bigRoomCode.textContent = code;
-    waitingStatusText.textContent = "等待对手加入房间（1/2）…";
-    btnCancelWait.textContent = "取消房间";
+    waitingStatusText.textContent = "等待加入 (1/2)";
+    btnCancelWait.textContent = "取消";
     lobbyFormView.classList.add("hidden");
     lobbyWaitingView.classList.remove("hidden");
   });
@@ -1151,21 +1118,20 @@
 
     showToast(
       isRematch
-        ? `新局开始！本局你执${myColor === "B" ? "黑（先手）" : "白（后手）"}`
-        : `已进入房间 ${code} · 你执${myColor === "B" ? "黑（先手）" : "白（后手）"}`
+        ? `新局 · 你执${myColor === "B" ? "黑" : "白"}`
+        : `${code} · 你执${myColor === "B" ? "黑" : "白"}`
     );
   });
 
   net.on("observe_result", ({ collapsed }) => {
-    if (!isOnlineMode()) return;
-    if (engine.phase !== "decide") return;
+    if (!isOnlineMode() || engine.phase !== "decide") return;
     performObserve(collapsed);
   });
 
   net.on("rematch_request", () => {
     if (!isOnlineMode()) return;
     onlineState.peerRematchRequested = true;
-    showToast("对手请求再来一局（互换先后手）！");
+    showToast("对手请求再来一局");
     renderUI();
   });
 
@@ -1173,7 +1139,7 @@
     if (!isOnlineMode()) return;
     onlineState.connected = false;
     onlineState.observingPending = false;
-    showToast(message || "对手已断开连接");
+    showToast(message || "对手已断线");
     renderUI();
   });
 
@@ -1181,17 +1147,24 @@
     if (!isOnlineMode() || !msg) return;
 
     if (msg.type === "place") {
-      if (engine.phase === "place" && engine.currentPlayer !== onlineState.myColor) {
-        const prob = engine.getNextProb(engine.currentPlayer);
-        const placed = engine.placeStone(msg.r, msg.c);
+      if (
+        engine.phase === "place" &&
+        engine.currentPlayer !== onlineState.myColor
+      ) {
+        const placed = engine.placeStone(msg.r, msg.c, msg.prob);
         if (placed) {
-          window.QuantumAudio.playPlace(prob === 90 || prob === 10);
+          window.QuantumAudio.playPlace(
+            placed.prob === 90 || placed.prob === 10
+          );
           highlightedLine = null;
           renderUI();
         }
       }
     } else if (msg.type === "end_turn") {
-      if (engine.phase === "decide" && engine.currentPlayer !== onlineState.myColor) {
+      if (
+        engine.phase === "decide" &&
+        engine.currentPlayer !== onlineState.myColor
+      ) {
         engine.endTurnWithoutObserve();
         renderUI();
       }
@@ -1232,18 +1205,25 @@
     const cell = xyToCell(e.clientX, e.clientY);
     if (!cell || !engine.canPlace(cell.r, cell.c)) return;
 
-    const prob = engine.getNextProb(engine.currentPlayer);
-    engine.placeStone(cell.r, cell.c);
-    window.QuantumAudio.playPlace(prob === 90 || prob === 10);
+    const placed = engine.placeStone(cell.r, cell.c);
+    if (!placed) return;
+    window.QuantumAudio.playPlace(placed.prob === 90 || placed.prob === 10);
     hoverCell = null;
     highlightedLine = null;
 
     if (isOnlineMode()) {
-      net.sendPlace(cell.r, cell.c);
+      net.sendPlace(placed.r, placed.c, placed.prob);
     }
 
     renderUI();
     scheduleAIIfNeeded();
+  });
+
+  // 右侧玩家卡片上的概率切换按钮
+  [chipB90, chipB70, chipW10, chipW30].forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectStoneProb(btn.dataset.player, Number(btn.dataset.prob));
+    });
   });
 
   btnObserve.addEventListener("click", () => {
@@ -1260,9 +1240,7 @@
   btnEndTurn.addEventListener("click", () => {
     if (engine.phase !== "decide" || !isMyTurn()) return;
     engine.endTurnWithoutObserve();
-    if (isOnlineMode()) {
-      net.sendEndTurn();
-    }
+    if (isOnlineMode()) net.sendEndTurn();
     renderUI();
     scheduleAIIfNeeded();
   });
@@ -1273,14 +1251,11 @@
     peekQuantum = false;
     engine.restoreQuantumState();
     window.QuantumAudio.playRestore();
-    if (isOnlineMode()) {
-      net.sendRestore();
-    }
+    if (isOnlineMode()) net.sendRestore();
     renderUI();
     scheduleAIIfNeeded();
   });
 
-  // 按住对比量子态
   const startPeek = () => {
     if (engine.phase !== "observed") return;
     peekQuantum = true;
@@ -1328,7 +1303,7 @@
       if (!onlineState.connected) return;
       if (onlineState.transport === "p2p" && onlineState.role === "guest") {
         net.sendRematch(true);
-        showToast("已向房主发送「再来一局」请求…");
+        showToast("已请求再来一局");
         victoryOverlay.classList.add("hidden");
       } else {
         net.sendRematch(true);
@@ -1342,7 +1317,6 @@
   btnRestartDock.addEventListener("click", handlePlayAgain);
   btnNewGame.addEventListener("click", startNewGame);
 
-  // 模式切换
   document.querySelectorAll("[data-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const target = btn.dataset.mode;
@@ -1362,7 +1336,6 @@
     });
   });
 
-  // 棋盘尺寸切换
   document.querySelectorAll("[data-size]").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (isOnlineMode()) return;
@@ -1372,7 +1345,6 @@
     });
   });
 
-  // 联机大厅选项
   document.querySelectorAll("[data-lobby-size]").forEach((btn) => {
     btn.addEventListener("click", () => {
       lobbyOptions.size = Number(btn.dataset.lobbySize);
@@ -1406,9 +1378,7 @@
   });
 
   inputRoomCode.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      btnJoinRoom.click();
-    }
+    if (e.key === "Enter") btnJoinRoom.click();
   });
 
   btnCreateRoom.addEventListener("click", () => {
@@ -1440,20 +1410,20 @@
 
   btnCopyCode.addEventListener("click", () => {
     if (onlineState.code) {
-      copyToClipboard(onlineState.code, btnCopyCode, "房间号已复制 ✓");
+      copyToClipboard(onlineState.code, btnCopyCode, "已复制 ✓");
     }
   });
 
   btnCopyLink.addEventListener("click", () => {
     if (onlineState.code) {
       const link = onlineState.shareUrl || net.buildShareUrl(onlineState.code);
-      copyToClipboard(link, btnCopyLink, "邀请链接已复制 ✓");
+      copyToClipboard(link, btnCopyLink, "已复制 ✓");
     }
   });
 
   onlineRoomPill.addEventListener("click", () => {
     if (onlineState.code) {
-      copyToClipboard(onlineState.code, null, `已复制房间号 ${onlineState.code}`);
+      copyToClipboard(onlineState.code, null, `已复制 ${onlineState.code}`);
     }
   });
 
@@ -1479,7 +1449,6 @@
     leaveOnlineRoom(prevOfflineMode);
   });
 
-  // 快捷表情互动
   document.querySelectorAll("[data-emote]").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (!isOnlineMode() || !onlineState.connected) return;
@@ -1489,7 +1458,6 @@
     });
   });
 
-  // 开关选项
   toggleProbHelper.addEventListener("change", renderProbPanel);
   toggleBetrayers.addEventListener("change", drawBoard);
   toggleCoords.addEventListener("change", () => {
@@ -1502,7 +1470,6 @@
     btnSound.textContent = on ? "🔊" : "🔇";
   });
 
-  // 规则弹窗
   btnRules.addEventListener("click", () => {
     rulesModal.classList.remove("hidden");
   });
@@ -1516,7 +1483,6 @@
     if (e.target === rulesModal) rulesModal.classList.add("hidden");
   });
 
-  // 键盘快捷键
   window.addEventListener("keydown", (e) => {
     if (!rulesModal.classList.contains("hidden")) {
       if (e.key === "Escape") rulesModal.classList.add("hidden");
@@ -1526,8 +1492,19 @@
       if (e.key === "Escape") closeOnlineModal();
       return;
     }
-    if (!isMyTurn() && engine.phase !== "observed") return;
-    if (engine.phase === "decide" && e.key === "Enter" && isMyTurn()) {
+    if (engine.phase === "place" && !engine.isOpeningLocked() && isMyTurn()) {
+      if (e.key === "1") {
+        selectStoneProb(
+          engine.currentPlayer,
+          engine.currentPlayer === "B" ? 90 : 10
+        );
+      } else if (e.key === "2") {
+        selectStoneProb(
+          engine.currentPlayer,
+          engine.currentPlayer === "B" ? 70 : 30
+        );
+      }
+    } else if (engine.phase === "decide" && e.key === "Enter" && isMyTurn()) {
       engine.endTurnWithoutObserve();
       if (isOnlineMode()) net.sendEndTurn();
       renderUI();
@@ -1543,7 +1520,6 @@
     }
   });
 
-  // 启动初始化：读取历史 WS 地址、探测自建服务端、处理 ?room= 邀请链接
   async function bootstrap() {
     setupCanvasDPI();
     renderUI();
@@ -1572,7 +1548,6 @@
       inputRoomCode.value = paramRoom;
       syncModeButtons("online");
       openOnlineModal();
-      // 自动加入链接中的房间
       net.setTransport(lobbyOptions.transport, inputWsUrl.value.trim());
       btnCreateRoom.disabled = true;
       btnJoinRoom.disabled = true;

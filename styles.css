@@ -76,18 +76,11 @@ body {
   margin-left: 0;
 }
 
-.brand-text h1 {
-  font-size: 1.2rem;
+.brand h1 {
+  font-size: 1.15rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   line-height: 1.15;
-}
-
-.brand-sub {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: var(--accent-quantum);
 }
 
 .topbar-controls {
@@ -293,8 +286,8 @@ button {
 /* 主工作区 */
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 356px;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) 296px;
+  gap: 16px;
   align-items: start;
 }
 
@@ -354,11 +347,65 @@ button {
   50% { opacity: 0.45; transform: scale(0.8); }
 }
 
-.turn-prompt {
-  font-size: 0.94rem;
-  color: var(--text);
-  text-align: center;
+.turn-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   flex: 1;
+}
+
+.turn-prompt {
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.stone-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pick-chip {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.36;
+  transform: scale(0.9);
+  transition: all 0.16s ease;
+}
+
+.pick-chip:hover:not(:disabled) {
+  opacity: 0.85;
+  transform: scale(1);
+}
+
+.pick-chip.active {
+  opacity: 1;
+  transform: scale(1.08);
+  box-shadow: 0 0 0 3px rgba(42, 127, 79, 0.28);
+}
+
+.pick-chip:disabled {
+  cursor: default;
+  opacity: 0.18;
+}
+
+.pick-chip.active:disabled {
+  opacity: 1;
+}
+
+.lock-badge {
+  font-size: 0.78rem;
+  opacity: 0.7;
+  user-select: none;
 }
 
 .board-frame {
@@ -547,18 +594,18 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .player-title {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .stone-dot {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -574,19 +621,14 @@ button {
 }
 
 .player-name {
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   font-weight: 800;
-}
-
-.player-goal {
-  font-size: 0.74rem;
-  color: var(--text-muted);
 }
 
 .turn-tag {
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  padding: 3px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--surface-soft);
   color: var(--text-muted);
@@ -602,34 +644,49 @@ button {
   color: #b91c1c;
 }
 
-.next-stone-row,
-.obs-row {
+.card-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding-top: 8px;
   border-top: 1px dashed #e6ece1;
-  margin-top: 6px;
 }
 
-.meta-label {
-  font-size: 0.8rem;
+.obs-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.obs-num {
+  font-size: 0.78rem;
+  font-weight: 800;
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 12px;
+  text-align: right;
 }
 
 .stone-cycle {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
 }
 
 .cycle-chip {
   width: 30px;
   height: 30px;
   font-size: 0.78rem;
-  opacity: 0.35;
+  opacity: 0.32;
   transform: scale(0.9);
-  transition: all 0.2s ease;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.cycle-chip:hover:not(:disabled) {
+  opacity: 0.85;
+  transform: scale(1);
 }
 
 .cycle-chip.active {
@@ -638,19 +695,23 @@ button {
   box-shadow: 0 0 0 3px rgba(42, 127, 79, 0.24);
 }
 
-.cycle-arrow {
-  font-size: 0.82rem;
-  color: #9aa796;
+.cycle-chip:disabled {
+  cursor: default;
+  opacity: 0.16;
+}
+
+.cycle-chip.active:disabled {
+  opacity: 1;
 }
 
 .obs-pips {
   display: flex;
-  gap: 5px;
+  gap: 4px;
 }
 
 .obs-pip {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   background: linear-gradient(135deg, #fbbf24, #d97706);
   border: 1.5px solid #b45309;
@@ -661,6 +722,18 @@ button {
   background: #e5e9e2;
   border-color: #cbd3c6;
   transform: scale(0.84);
+}
+
+.compact-header {
+  margin-bottom: 0;
+}
+
+.prob-body {
+  margin-top: 10px;
+}
+
+.history-list:not(:empty) {
+  margin-top: 10px;
 }
 
 /* 通用信息卡 */

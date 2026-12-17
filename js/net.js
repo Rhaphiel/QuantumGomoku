@@ -206,8 +206,8 @@
     }
 
     // ==================== 游戏动作发送 ====================
-    sendPlace(r, c) {
-      this._send({ type: "place", r, c });
+    sendPlace(r, c, prob) {
+      this._send({ type: "place", r, c, prob });
     }
 
     sendEndTurn() {

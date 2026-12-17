@@ -48,10 +48,10 @@
     return list;
   }
 
-  /** 评估在 (r, c) 落下我方下一手棋子的综合价值 */
-  function evaluateMove(engine, r, c, aiColor) {
+  /** 评估在 (r, c) 落下指定黑概率 prob 的综合价值 */
+  function evaluateMove(engine, r, c, aiColor, probBlack) {
     const oppColor = aiColor === "B" ? "W" : "B";
-    const myProb = nextProbForColor(engine, aiColor);
+    const myProb = aiColor === "B" ? probBlack / 100 : (100 - probBlack) / 100;
     const myOppProb = 1 - myProb; // 我方棋子坍缩成对方颜色的概率
     const oppNextProb = nextProbForColor(engine, oppColor);
     const n = engine.size;
@@ -134,16 +134,21 @@
   function chooseMove(engine, aiColor) {
     const candidates = getCandidates(engine);
     if (candidates.length === 0) return null;
-    if (candidates.length === 1) return candidates[0];
+    const allowedProbs = engine.getAllowedProbs(aiColor);
+    if (candidates.length === 1) {
+      return { r: candidates[0].r, c: candidates[0].c, prob: allowedProbs[0] };
+    }
 
-    let best = candidates[0];
+    let best = { r: candidates[0].r, c: candidates[0].c, prob: allowedProbs[0] };
     let bestScore = -Infinity;
 
-    for (const pt of candidates) {
-      const sc = evaluateMove(engine, pt.r, pt.c, aiColor);
-      if (sc > bestScore) {
-        bestScore = sc;
-        best = pt;
+    for (const prob of allowedProbs) {
+      for (const pt of candidates) {
+        const sc = evaluateMove(engine, pt.r, pt.c, aiColor, prob);
+        if (sc > bestScore) {
+          bestScore = sc;
+          best = { r: pt.r, c: pt.c, prob };
+        }
       }
     }
     return best;
