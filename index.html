@@ -330,47 +330,40 @@
       </div>
       <div class="modal-body">
         <div class="rule-block">
-          <h4>1. 量子棋子（数字 = 黑棋概率 %）</h4>
-          <p>棋子在未观测前处于叠加态，棋面数字表示观测时坍缩为<strong>黑棋</strong>的概率，其余概率坍缩为白棋：</p>
+          <h4>1. 量子棋子（数字＝黑棋概率 %）</h4>
+          <p>未观测时为叠加态，数字表示黑棋概率，其余为白棋概率。</p>
           <div class="stone-table">
-            <div class="st-item"><span class="mini-stone s90">90</span><div><strong>强黑</strong> · 90% 黑 / 10% 白</div></div>
-            <div class="st-item"><span class="mini-stone s70">70</span><div><strong>弱黑</strong> · 70% 黑 / 30% 白</div></div>
-            <div class="st-item"><span class="mini-stone s30">30</span><div><strong>弱白</strong> · 30% 黑 / 70% 白</div></div>
-            <div class="st-item"><span class="mini-stone s10">10</span><div><strong>强白</strong> · 10% 黑 / 90% 白</div></div>
+            <div class="st-item"><span class="mini-stone s90">90</span><div><strong>90：强黑</strong>，90% 黑 / 10% 白</div></div>
+            <div class="st-item"><span class="mini-stone s70">70</span><div><strong>70：弱黑</strong>，70% 黑 / 30% 白</div></div>
+            <div class="st-item"><span class="mini-stone s30">30</span><div><strong>30：弱白</strong>，30% 黑 / 70% 白</div></div>
+            <div class="st-item"><span class="mini-stone s10">10</span><div><strong>10：强白</strong>，10% 黑 / 90% 白</div></div>
           </div>
         </div>
 
         <div class="rule-block">
           <h4>2. 落子规则</h4>
           <ul>
-            <li><strong>前 4 手（开局限制）</strong>：双方依次按 <code>90 → 10 → 70 → 30</code> 固定落子（黑 90、白 10、黑 70、白 30）。</li>
-            <li><strong>第 5 手起（自由选择）</strong>：落子前可点击棋盘上方或右侧棋子图标自由切换——黑方自选 <code>90 / 70</code>，白方自选 <code>10 / 30</code>。</li>
+            <li><strong>前4手（开局限制）</strong>：依次按 <code>90 → 10 → 70 → 30</code> 落子。</li>
+            <li><strong>第5手起（自由选择）</strong>：可自由选择位置及棋子类型。</li>
           </ul>
         </div>
 
         <div class="rule-block">
           <h4>3. 量子观测与坍缩</h4>
           <ul>
-            <li>第 5 手起，每次落子后可选择发起<strong>⚡ 观测</strong>或<strong>跳过</strong>，每人每局最多观测 <strong>5 次</strong>。</li>
-            <li>观测瞬间，盘面所有棋子各自独立按概率随机坍缩为纯黑或纯白。</li>
-            <li>若未出现五连，棋盘恢复为未坍缩的量子叠加态继续对局；下次观测将重新独立抽签。</li>
+            <li>第5手起，每次落子后可选择观测或跳过，每人最多观测5次。</li>
+            <li>观测时，所有棋子独立按概率坍缩为黑或白。</li>
+            <li>若未形成五连，棋盘恢复叠加态继续对局；下次观测重新抽签。</li>
           </ul>
         </div>
 
         <div class="rule-block">
           <h4>4. 胜负与禁手</h4>
           <ul>
-            <li>观测时横、竖、斜任意方向连成 <strong>5 颗及以上</strong>己方颜色即获胜；<strong>无三三、四四、长连禁手</strong>。</li>
-            <li><strong>同时成五</strong>：若黑白双方在同一次观测中同时连成五子，由<strong>发起观测的一方获胜</strong>。</li>
-            <li>己方观测次数用尽后，仍可在对手发起观测时获胜；双方观测均用尽且未分胜负则平局。</li>
-          </ul>
-        </div>
-
-        <div class="rule-block">
-          <h4>5. 在线联机</h4>
-          <ul>
-            <li>点击顶部 <code>🌐 联机</code> 创建 5 位房间号（大写字母 + 数字），将房间号或邀请链接发给好友即可双人对弈。</li>
-            <li>默认免服务器 P2P 直连；若网络受限，可切换「自建 WS」接入自托管 WebSocket 服务端。</li>
+            <li>横、竖、斜任意方向连成 <strong>5颗及以上同色棋子</strong> 即获胜。</li>
+            <li>禁止三三、四四及长连禁手。</li>
+            <li><strong>同时成五</strong>：由发起观测的一方获胜。</li>
+            <li>观测次数用尽后仍未分胜负，则判平局。</li>
           </ul>
         </div>
       </div>
