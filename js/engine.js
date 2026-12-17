@@ -131,8 +131,11 @@
       return true;
     }
 
-    /** 执行量子观测 */
-    observe() {
+    /**
+     * 执行量子观测
+     * @param {Array<Array<'B'|'W'|null>>} [precomputedCollapsed] 联机模式由房主/服务器下发的坍缩盘面
+     */
+    observe(precomputedCollapsed = null) {
       if (this.phase !== "decide") return null;
       const observer = this.currentPlayer;
       if (this.observationsLeft[observer] <= 0) return null;
@@ -145,8 +148,18 @@
       const betrayers = []; // 坍缩为非多数颜色的棋子
 
       for (const st of this.moveHistory) {
-        const isBlack = Math.random() * 100 < st.prob;
-        const color = isBlack ? "B" : "W";
+        let color;
+        if (
+          precomputedCollapsed &&
+          precomputedCollapsed[st.r] &&
+          (precomputedCollapsed[st.r][st.c] === "B" ||
+            precomputedCollapsed[st.r][st.c] === "W")
+        ) {
+          color = precomputedCollapsed[st.r][st.c];
+        } else {
+          const isBlack = Math.random() * 100 < st.prob;
+          color = isBlack ? "B" : "W";
+        }
         collapsed[st.r][st.c] = color;
 
         const expectedColor = st.prob >= 50 ? "B" : "W";

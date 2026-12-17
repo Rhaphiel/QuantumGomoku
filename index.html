@@ -28,9 +28,10 @@
           <button class="seg-btn active" data-mode="pvp" id="btnModePvp">双人对战</button>
           <button class="seg-btn" data-mode="ai-white" id="btnModeAiWhite">人机 (执黑)</button>
           <button class="seg-btn" data-mode="ai-black" id="btnModeAiBlack">人机 (执白)</button>
+          <button class="seg-btn seg-online" data-mode="online" id="btnModeOnline">🌐 联机对战</button>
         </div>
 
-        <div class="segmented" role="group" aria-label="棋盘尺寸">
+        <div class="segmented" role="group" aria-label="棋盘尺寸" id="boardSizeGroup">
           <button class="seg-btn active" data-size="15" id="btnSize15">15×15</button>
           <button class="seg-btn" data-size="19" id="btnSize19">19×19</button>
         </div>
@@ -45,6 +46,25 @@
     <main class="workspace">
       <!-- 左侧棋盘舞台 -->
       <section class="board-stage">
+        <!-- 联机状态条（仅联机对局中显示） -->
+        <div class="online-bar hidden" id="onlineBar">
+          <div class="online-meta">
+            <span class="conn-dot" id="connDot"></span>
+            <span class="room-pill" id="onlineRoomPill" title="点击复制房间号">房间 -----</span>
+            <span class="role-pill" id="onlineRolePill">你执黑（先手）</span>
+            <span class="transport-pill" id="onlineTransportPill">P2P</span>
+          </div>
+          <div class="online-right">
+            <div class="emote-group" id="emoteGroup" aria-label="快捷互动">
+              <button class="emote-btn" data-emote="🙏 祈祷中…" title="祈祷">🙏</button>
+              <button class="emote-btn" data-emote="⚡ 准备观测！" title="准备观测">⚡</button>
+              <button class="emote-btn" data-emote="😱 叛变了！" title="叛变了">😱</button>
+              <button class="emote-btn" data-emote="👍 好棋！" title="好棋">👍</button>
+            </div>
+            <button class="mini-action-btn danger-mini" id="btnLeaveRoom">离开房间</button>
+          </div>
+        </div>
+
         <!-- 棋盘上方状态横幅 -->
         <div class="stage-banner" id="stageBanner">
           <div class="phase-pill quantum" id="phasePill">
@@ -65,6 +85,9 @@
 
           <!-- 观测波纹动效层 -->
           <div class="collapse-flash" id="collapseFlash"></div>
+
+          <!-- 联机快捷表情 / 通知浮层 -->
+          <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
           <!-- 胜负浮层（可收起查看终局盘面） -->
           <div class="victory-overlay hidden" id="victoryOverlay">
@@ -253,6 +276,114 @@
     </main>
   </div>
 
+  <!-- 联机房间大厅弹窗 -->
+  <div class="modal-backdrop hidden" id="onlineModal" role="dialog" aria-modal="true" aria-labelledby="onlineTitle">
+    <div class="modal-card online-modal-card">
+      <div class="modal-head">
+        <h2 id="onlineTitle">🌐 在线联机 · 二人房间</h2>
+        <button class="close-btn" id="btnCloseOnline" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- 联机状态/错误提示 -->
+        <div class="net-alert hidden" id="netAlert"></div>
+
+        <!-- 视图 A：建房 / 加入选择 -->
+        <div id="lobbyFormView">
+          <div class="lobby-grid">
+            <!-- 创建房间 -->
+            <div class="lobby-box">
+              <h3>创建新房间</h3>
+              <p class="lobby-desc">随机生成 5 位大写字母与数字组合的房间号，分享给好友即可开局。</p>
+
+              <div class="form-row">
+                <label>棋盘尺寸</label>
+                <div class="segmented small-seg" id="lobbySizeGroup">
+                  <button class="seg-btn active" type="button" data-lobby-size="15">15×15</button>
+                  <button class="seg-btn" type="button" data-lobby-size="19">19×19</button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label>先后手分配</label>
+                <div class="segmented small-seg" id="lobbySideGroup">
+                  <button class="seg-btn active" type="button" data-lobby-side="B">我执黑</button>
+                  <button class="seg-btn" type="button" data-lobby-side="W">我执白</button>
+                  <button class="seg-btn" type="button" data-lobby-side="random">随机</button>
+                </div>
+              </div>
+
+              <button class="primary-btn full-btn" id="btnCreateRoom" type="button">
+                创建房间并生成 5 位房间号
+              </button>
+            </div>
+
+            <!-- 加入房间 -->
+            <div class="lobby-box">
+              <h3>加入好友房间</h3>
+              <p class="lobby-desc">输入好友发来的 5 位房间号（不区分大小写，自动转大写）。</p>
+
+              <div class="code-input-wrap">
+                <input
+                  type="text"
+                  id="inputRoomCode"
+                  class="room-code-input"
+                  maxlength="5"
+                  placeholder="如 K7M2X"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+
+              <button class="observe-btn full-btn" id="btnJoinRoom" type="button">
+                加入房间对弈 →
+              </button>
+            </div>
+          </div>
+
+          <!-- 联机线路设置 -->
+          <div class="transport-box">
+            <div class="transport-head">
+              <span class="transport-title">联机线路</span>
+              <div class="segmented small-seg" id="transportGroup">
+                <button class="seg-btn active" type="button" data-transport="p2p">免服务器 P2P（默认）</button>
+                <button class="seg-btn" type="button" data-transport="ws">自建 WebSocket 服务器</button>
+              </div>
+            </div>
+            <p class="transport-note" id="p2pNote">
+              无需服务器即可直接通过 WebRTC 点对点联机；若双方处于严格防火墙/校园网下连接较慢，可切换为「自建 WebSocket 服务器」。
+            </p>
+            <div class="ws-config hidden" id="wsConfig">
+              <input
+                type="text"
+                id="inputWsUrl"
+                class="ws-url-input"
+                placeholder="wss://your-domain.com/ws 或 ws://localhost:3000/ws"
+              />
+              <p class="transport-note">
+                仓库内已附带轻量 Node.js 服务端（<code>server/</code>），部署后填入 <code>wss://你的域名/ws</code> 即可获得超低延迟稳定联机。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 视图 B：等待对手加入 -->
+        <div class="waiting-view hidden" id="lobbyWaitingView">
+          <div class="waiting-label">房间创建成功 · 5 位房间号</div>
+          <div class="big-room-code" id="bigRoomCode">-----</div>
+          <div class="waiting-actions">
+            <button class="secondary-btn" id="btnCopyCode" type="button">📋 复制房间号</button>
+            <button class="primary-btn" id="btnCopyLink" type="button">🔗 复制邀请链接</button>
+          </div>
+          <div class="waiting-status">
+            <span class="spinner"></span>
+            <span id="waitingStatusText">等待对手加入房间（1/2）…</span>
+          </div>
+          <button class="ghost-btn" id="btnCancelWait" type="button">取消房间</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 规则说明弹窗 -->
   <div class="modal-backdrop hidden" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
     <div class="modal-card">
@@ -306,9 +437,11 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/ai.js"></script>
+  <script src="js/net.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
