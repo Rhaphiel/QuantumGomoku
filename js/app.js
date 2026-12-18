@@ -14,7 +14,6 @@
   const phaseLabel = document.getElementById("phaseLabel");
   const turnPrompt = document.getElementById("turnPrompt");
   const stagePicker = document.getElementById("stagePicker");
-  const lockBadge = document.getElementById("lockBadge");
   const btnUndo = document.getElementById("btnUndo");
 
   // 联机状态条
@@ -267,17 +266,6 @@
     } else {
       fallback();
       flash();
-    }
-  }
-
-  /** 切换当前选中落子概率（第 5 手起自由选择） */
-  function selectStoneProb(player, prob) {
-    if (engine.phase !== "place") return;
-    if (engine.isOpeningLocked()) return;
-    if (player !== engine.currentPlayer) return;
-    if (!isMyTurn()) return;
-    if (engine.setSelectedProb(player, prob)) {
-      renderUI();
     }
   }
 
@@ -579,7 +567,6 @@
 
     const collapsedMode = isShowingCollapsed();
     const online = isOnlineMode();
-    const openingLocked = engine.isOpeningLocked();
     const isBlackTurn = engine.currentPlayer === "B";
     const curName = isBlackTurn ? "黑方" : "白方";
     const myTurnNow = isMyTurn();
@@ -647,37 +634,22 @@
       tagWhite.textContent = !isBlackTurn ? "回合" : "等待";
     }
 
-    // 双方棋子选择器状态（前4手锁定，第5手起可点击切换）
-    const allowedB = engine.getAllowedProbs("B");
-    const allowedW = engine.getAllowedProbs("W");
+    // 双方强弱交替棋子指示
     const nextB = engine.getNextProb("B");
     const nextW = engine.getNextProb("W");
 
-    const canPickB =
-      engine.phase === "place" && !openingLocked && isBlackTurn && myTurnNow;
-    const canPickW =
-      engine.phase === "place" && !openingLocked && !isBlackTurn && myTurnNow;
-
     chipB90.classList.toggle("active", nextB === 90);
     chipB70.classList.toggle("active", nextB === 70);
-    chipB90.disabled = !canPickB || !allowedB.includes(90);
-    chipB70.disabled = !canPickB || !allowedB.includes(70);
-
     chipW10.classList.toggle("active", nextW === 10);
     chipW30.classList.toggle("active", nextW === 30);
-    chipW10.disabled = !canPickW || !allowedW.includes(10);
-    chipW30.disabled = !canPickW || !allowedW.includes(30);
 
-    // 棋盘上方极简状态条 & 快捷切子器
+    // 棋盘上方极简状态条
     if (online && !onlineState.connected && engine.phase !== "gameover") {
       turnPrompt.innerHTML = `<strong style="color:#b91c1c;">对手已断线</strong>`;
       stagePicker.classList.add("hidden");
-      lockBadge.classList.add("hidden");
     } else if (engine.phase === "place") {
       const probs = isBlackTurn ? [90, 70] : [10, 30];
-      const allowed = engine.getAllowedProbs(engine.currentPlayer);
-      const selected = engine.getNextProb(engine.currentPlayer);
-      const interactive = !openingLocked && myTurnNow;
+      const nextProb = engine.getNextProb(engine.currentPlayer);
 
       if (online) {
         turnPrompt.innerHTML =
@@ -693,31 +665,21 @@
       stagePicker.innerHTML = "";
       stagePicker.classList.remove("hidden");
       probs.forEach((p) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `pick-chip s${p}` + (selected === p ? " active" : "");
-        btn.textContent = String(p);
-        btn.disabled = !interactive || !allowed.includes(p);
-        btn.addEventListener("click", () =>
-          selectStoneProb(engine.currentPlayer, p)
-        );
-        stagePicker.appendChild(btn);
+        const chip = document.createElement("span");
+        chip.className = `pick-chip s${p}` + (nextProb === p ? " active" : "");
+        chip.textContent = String(p);
+        stagePicker.appendChild(chip);
       });
-
-      lockBadge.classList.toggle("hidden", !openingLocked);
     } else if (engine.phase === "decide") {
       stagePicker.classList.add("hidden");
-      lockBadge.classList.add("hidden");
       const coord = engine.formatCoord(engine.lastMove.r, engine.lastMove.c);
       turnPrompt.innerHTML = `<strong>${curName}</strong> · ${coord}`;
     } else if (engine.phase === "observed") {
       stagePicker.classList.add("hidden");
-      lockBadge.classList.add("hidden");
       const obs = engine.lastObservation;
       turnPrompt.innerHTML = `黑 ${obs.blackMaxRun} 连 · 白 ${obs.whiteMaxRun} 连`;
     } else {
       stagePicker.classList.add("hidden");
-      lockBadge.classList.add("hidden");
       turnPrompt.innerHTML =
         engine.winner === "D"
           ? `<strong>平局</strong>`
@@ -1219,13 +1181,6 @@
     scheduleAIIfNeeded();
   });
 
-  // 右侧玩家卡片上的概率切换按钮
-  [chipB90, chipB70, chipW10, chipW30].forEach((btn) => {
-    btn.addEventListener("click", () => {
-      selectStoneProb(btn.dataset.player, Number(btn.dataset.prob));
-    });
-  });
-
   btnObserve.addEventListener("click", () => {
     if (engine.phase !== "decide" || !isMyTurn()) return;
     if (isOnlineMode()) {
@@ -1492,19 +1447,7 @@
       if (e.key === "Escape") closeOnlineModal();
       return;
     }
-    if (engine.phase === "place" && !engine.isOpeningLocked() && isMyTurn()) {
-      if (e.key === "1") {
-        selectStoneProb(
-          engine.currentPlayer,
-          engine.currentPlayer === "B" ? 90 : 10
-        );
-      } else if (e.key === "2") {
-        selectStoneProb(
-          engine.currentPlayer,
-          engine.currentPlayer === "B" ? 70 : 30
-        );
-      }
-    } else if (engine.phase === "decide" && e.key === "Enter" && isMyTurn()) {
+    if (engine.phase === "decide" && e.key === "Enter" && isMyTurn()) {
       engine.endTurnWithoutObserve();
       if (isOnlineMode()) net.sendEndTurn();
       renderUI();

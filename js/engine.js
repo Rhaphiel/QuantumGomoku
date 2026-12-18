@@ -1,8 +1,8 @@
 /**
  * 量子五子棋核心规则引擎
  * 规则：
- * 1. 棋子黑概率：90 / 70（黑方），10 / 30（白方）
- * 2. 前四手按 90 → 10 → 70 → 30 固定限制落子；第 5 手起双方在己方两种概率中自由选择
+ * 1. 棋子黑概率：90 / 70（黑方交替），10 / 30（白方交替）
+ * 2. 双方严格交替落子：黑方 90 ⇄ 70，白方 10 ⇄ 30
  * 3. 落子后可选择是否进行「观测」，每人每局最多 5 次
  * 4. 观测时所有棋子独立按概率坍缩为黑(B)或白(W)
  * 5. 任意方向（横/竖/斜）连成 5 颗及以上己方颜色即胜；无三三/四四/长连禁手
@@ -28,7 +28,6 @@
       // grid[r][c] = null | { prob: 90|70|30|10, owner: 'B'|'W', moveNumber: number }
       this.grid = Array.from({ length: size }, () => Array(size).fill(null));
       this.currentPlayer = "B"; // 'B' 先手, 'W' 后手
-      this.selectedProb = { B: 90, W: 10 }; // 第 5 手起当前选中的棋子概率
       this.observationsLeft = { B: MAX_OBSERVATIONS, W: MAX_OBSERVATIONS };
       this.phase = "place"; // 'place' | 'decide' | 'observed' | 'gameover'
       this.moveHistory = []; // { r, c, prob, owner, moveNumber }
@@ -43,36 +42,20 @@
       this.winningLines = { B: [], W: [] }; // 数组，每项为 [{r,c}, ...]
     }
 
-    /** 前四手（第 0~3 手索引）是否处于固定顺序限制 */
-    isOpeningLocked() {
-      return this.moveHistory.length < 4;
+    /** 获取某一方下一手必须落下的概率（黑 90⇄70，白 10⇄30 严格交替） */
+    getNextProb(player = this.currentPlayer) {
+      let ownMoves = 0;
+      for (const st of this.moveHistory) {
+        if (st.owner === player) ownMoves++;
+      }
+      const isStrong = ownMoves % 2 === 0;
+      if (player === "B") return isStrong ? 90 : 70;
+      return isStrong ? 10 : 30;
     }
 
     /** 返回某一方在当前手数下允许落下的棋子概率列表 */
     getAllowedProbs(player = this.currentPlayer) {
-      const idx = this.moveHistory.length;
-      if (idx === 0) return player === "B" ? [90] : [10];
-      if (idx === 1) return player === "W" ? [10] : [70];
-      if (idx === 2) return player === "B" ? [70] : [30];
-      if (idx === 3) return player === "W" ? [30] : [90, 70];
-      return player === "B" ? [90, 70] : [10, 30];
-    }
-
-    /** 获取某一方下一手将落下的概率（开局前4手固定，之后取当前所选） */
-    getNextProb(player = this.currentPlayer) {
-      const allowed = this.getAllowedProbs(player);
-      if (allowed.length === 1) return allowed[0];
-      return allowed.includes(this.selectedProb[player])
-        ? this.selectedProb[player]
-        : allowed[0];
-    }
-
-    /** 第 5 手起自由切换当前选中概率 */
-    setSelectedProb(player, prob) {
-      const allowed = this.getAllowedProbs(player);
-      if (!allowed.includes(prob)) return false;
-      this.selectedProb[player] = prob;
-      return true;
+      return [this.getNextProb(player)];
     }
 
     getStoneCount() {
@@ -96,19 +79,18 @@
       );
     }
 
-    /** 落子（可选显式传入 prob，供 AI/联机校验使用） */
+    /** 落子（严格按交替规则校验） */
     placeStone(r, c, chosenProb = null) {
       if (!this.canPlace(r, c)) return null;
 
       const owner = this.currentPlayer;
-      const allowed = this.getAllowedProbs(owner);
-      let prob;
-      if (chosenProb !== null && chosenProb !== undefined) {
-        if (!allowed.includes(chosenProb)) return null;
-        prob = chosenProb;
-        if (allowed.length > 1) this.selectedProb[owner] = prob;
-      } else {
-        prob = this.getNextProb(owner);
+      const prob = this.getNextProb(owner);
+      if (
+        chosenProb !== null &&
+        chosenProb !== undefined &&
+        chosenProb !== prob
+      ) {
+        return null;
       }
 
       const moveNumber = this.moveHistory.length + 1;

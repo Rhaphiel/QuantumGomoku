@@ -71,11 +71,10 @@
 
           <div class="turn-center" id="turnCenter">
             <span class="turn-prompt" id="turnPrompt"><strong>黑方</strong></span>
-            <div class="stone-picker" id="stagePicker" role="group" aria-label="选择落子概率">
-              <button class="pick-chip s90 active" type="button" data-pick-prob="90">90</button>
-              <button class="pick-chip s70" type="button" data-pick-prob="70">70</button>
+            <div class="stone-picker" id="stagePicker" aria-label="本手落子概率">
+              <span class="pick-chip s90 active">90</span>
+              <span class="pick-chip s70">70</span>
             </div>
-            <span class="lock-badge hidden" id="lockBadge" title="前四手固定 90-10-70-30">🔒</span>
           </div>
 
           <div class="banner-actions">
@@ -151,8 +150,9 @@
 
             <div class="card-row">
               <div class="stone-cycle">
-                <button class="cycle-chip s90 active" type="button" id="chipB90" data-player="B" data-prob="90">90</button>
-                <button class="cycle-chip s70" type="button" id="chipB70" data-player="B" data-prob="70">70</button>
+                <span class="cycle-chip s90 active" id="chipB90">90</span>
+                <span class="cycle-arrow">⇄</span>
+                <span class="cycle-chip s70" id="chipB70">70</span>
               </div>
               <div class="obs-inline">
                 <div class="obs-pips" id="obsPipsBlack"></div>
@@ -172,8 +172,9 @@
 
             <div class="card-row">
               <div class="stone-cycle">
-                <button class="cycle-chip s10 active" type="button" id="chipW10" data-player="W" data-prob="10">10</button>
-                <button class="cycle-chip s30" type="button" id="chipW30" data-player="W" data-prob="30">30</button>
+                <span class="cycle-chip s10 active" id="chipW10">10</span>
+                <span class="cycle-arrow">⇄</span>
+                <span class="cycle-chip s30" id="chipW30">30</span>
               </div>
               <div class="obs-inline">
                 <div class="obs-pips" id="obsPipsWhite"></div>
@@ -343,8 +344,7 @@
         <div class="rule-block">
           <h4>2. 落子规则</h4>
           <ul>
-            <li><strong>前4手（开局限制）</strong>：依次按 <code>90 → 10 → 70 → 30</code> 落子。</li>
-            <li><strong>第5手起（自由选择）</strong>：可自由选择位置及棋子类型。</li>
+            <li><strong>强弱交替落子</strong>：先手黑方按 <code>90 ⇄ 70</code> 交替落子，后手白方按 <code>10 ⇄ 30</code> 交替落子。</li>
           </ul>
         </div>
 

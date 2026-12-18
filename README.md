@@ -15,8 +15,7 @@ Gomoku following quantum superposition and wavefunction collapse mechanics.
 
 ## 2. 落子规则
 
-- **前4手（开局限制）**：依次按 90 → 10 → 70 → 30 落子。
-- **第5手起（自由选择）**：可自由选择位置及棋子类型。
+- **强弱交替落子**：先手黑方按 `90 ⇄ 70` 交替落子，后手白方按 `10 ⇄ 30` 交替落子。
 
 ## 3. 量子观测与坍缩
 
